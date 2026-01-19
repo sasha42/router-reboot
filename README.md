@@ -42,10 +42,10 @@ To run the script automatically every day at 3:00 AM, use a systemd timer. This 
 ### 1. Edit the Service Files
 
 Two template files are included in this repo:
-- `router-reboot.service`: Defines **what** to run.
-- `router-reboot.timer`: Defines **when** to run it.
+- `reboot-router.service`: Defines **what** to run.
+- `reboot-router.timer`: Defines **when** to run it.
 
-Open `router-reboot.service` and update the paths and user:
+Open `reboot-router.service` and update the paths and user:
 
 ```ini
 [Service]
@@ -59,8 +59,8 @@ ExecStart=/home/your_user/REBOOT_ROUTER/venv/bin/python reboot.py
 Copy the files to the systemd directory:
 
 ```bash
-sudo cp router-reboot.service /etc/systemd/system/
-sudo cp router-reboot.timer /etc/systemd/system/
+sudo cp reboot-router.service /etc/systemd/system/
+sudo cp reboot-router.timer /etc/systemd/system/
 ```
 
 ### 3. Enable and Start the Timer
@@ -70,10 +70,10 @@ sudo cp router-reboot.timer /etc/systemd/system/
 sudo systemctl daemon-reload
 
 # Enable the timer to start on boot
-sudo systemctl enable router-reboot.timer
+sudo systemctl enable reboot-router.timer
 
 # Start the timer immediately
-sudo systemctl start router-reboot.timer
+sudo systemctl start reboot-router.timer
 ```
 
 ### 4. Verify Status
@@ -81,13 +81,13 @@ sudo systemctl start router-reboot.timer
 Check that the timer is active and waiting for the next run:
 
 ```bash
-sudo systemctl list-timers router-reboot.timer
+sudo systemctl list-timers reboot-router.timer
 ```
 
 To see logs from previous runs:
 
 ```bash
-sudo journalctl -u router-reboot.service
+sudo journalctl -u reboot-router.service
 ```
 
 ---
@@ -242,7 +242,6 @@ The `action` parameter will be double-URL-encoded by the HTTP client (the `%` si
 | File | Description |
 |------|-------------|
 | `reboot.py` | Main single-run reboot script |
-| `router-reboot.service` | Systemd service definition |
-| `router-reboot.timer` | Systemd timer definition (schedule) |
+| `reboot-router.service` | Systemd service definition |
+| `reboot-router.timer` | Systemd timer definition (schedule) |
 | `sample_pages/` | Captured HTML pages for reference |
-reb

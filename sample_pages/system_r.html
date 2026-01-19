@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]><html class="no-js lt-ie9 lt-ie8 lt-ie7"lang="en"><![endif]-->
+<!--[if IE 7]><html class="no-js lt-ie9 lt-ie8"lang="en"><![endif]-->
+<!--[if IE 8]><html class="no-js lt-ie9"lang="en"><![endif]-->
+<!--[if gt IE 8]><!--><html lang="en"class="gt-ie8"><!--<![endif]-->
+<!--[if lt IE 10]><meta http-equiv="X-UA-Compatible"content="IE=edge"/><![endif]-->
+<head>
+<title></title>
+<meta http-equiv="Content-Type"content="text/html; charset=utf-8"/>
+<link rel="stylesheet"type="text/css"media="all"href="css/salt.css?ver=1689581032">
+<link rel="stylesheet"type="text/css"media="all"href="css/arc_salt.css?ver=1689581032">
+<!--[if lte IE 9]>
+<link rel="stylesheet"type="text/css"href="css/styleguide_common-blessed.css"media="all"/>
+<![endif]-->
+<script type="text/javascript">var LangJ=["system_r"];</script>
+<script type="text/javascript"src="js/jquery-3.2.0.min.js"></script>
+<script type="text/javascript"src="js/jquery.uniform.js?ver=1689581032"></script>
+<script type="text/javascript"src="js/global.js?ver=1689581032"></script>
+<script type="text/javascript"src="js/init_data.js"></script>
+<script type="text/javascript">
+function doConfirm()
+{
+var nWaitingTime=80;
+do_jload([["cgi/cgi_have_phone_call.js"]],function(){
+if(query_have_call_status=='1')
+{
+AlertM("230405");
+return false;}
+else
+{
+if(ConfirmM("230403"))
+{
+alert(fmt_str(getLangM("230404"),nWaitingTime));
+return subForm({
+frm:document.RebootForm,
+next:"index.htm",
+target:top,
+cmd:subFormSYSBoot,
+wait:nWaitingTime});}
+return false;}});}
+function evaltF()
+{
+return doConfirm();}
+function init()
+{
+ShowMenu();}
+</script>
+</head>
+<body onLoad="pre_init()">
+<script type="text/javascript">ShowPageMenu();</script>
+<form name="RebootForm"method="POST"target="OUTfrm">
+<table width="100%"border="0"cellspacing="0"cellpadding="10">
+<tr>
+<td style="vertical-align:top;">
+<p><font id="230401"></font></p>
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+<input type="button"onClick="evaltF()"name="apply"class="primary"id="230402">&nbsp;
+<input type="button"onClick="ReloadMe()"name="cancel"id="100002">&nbsp;
+</td>
+</tr>
+</table>
+</form>
+<script type="text/javascript">ShowPageTail();</script>
+<img title=spacer src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7bWc0MTBnWDNkdTJmajgwWGhvQ2JrRzMyMVBoU05JWHREVEtHL2tzRzlkK1U0UEZuNDE3NjA5MDc2" border=0>
+</body>
+</html>

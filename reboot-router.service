@@ -1,0 +1,12 @@
+[Unit]
+Description=Router Reboot Service
+After=network.target
+
+[Service]
+Type=oneshot
+# Replace 'your_username' with the actual user
+User=your_username
+# Replace with the actual path to your project directory
+WorkingDirectory=/path/to/REBOOT_ROUTER
+# Replace with the path to your python executable in the venv
+ExecStart=/path/to/REBOOT_ROUTER/venv/bin/python reboot.py

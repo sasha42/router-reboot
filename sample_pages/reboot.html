@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]> <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
+<!--[if IE 7]> <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
+<!--[if IE 8]> <html class="no-js lt-ie9"> <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js"> <!--<![endif]-->
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible"content="IE=edge,chrome=1">
+<title></title>
+<link rel="stylesheet"href="css/reset.css">
+<link rel="stylesheet"type="text/css"media="all"href="css/salt.css?ver=1689581032">
+<link rel="stylesheet"type="text/css"media="all"href="css/arc_salt.css?ver=1689581032">
+<!--[if lte IE 9]>
+<link rel="stylesheet"type="text/css"href="css/styleguide_common-blessed.css"media="all"/>
+<![endif]-->
+<link rel="stylesheet"href="css/layout.css">
+<style type="text/css">
+html, body{
+height:100%;
+width:100%;
+overflow:auto;
+min-height:300px;
+background-color:#fff;
+margin:0;/*sherlley, for salt*/}
+a{
+color:inherit;
+text-decoration:none;}
+a:hover,
+a:focus{
+color:inherit;
+text-decoration:none;
+outline:none;}.btn-link{
+padding:0;}
+</style>
+<script type="text/javascript">var LangJ=["menulist","login"];var CGIs=[];var G_top=-2;</script>
+<script type="text/javascript"src="js/jquery-3.2.0.min.js"></script>
+<script type="text/javascript"src="js/jquery.uniform.js?ver=1689581032"></script>
+<script type="text/javascript"src="js/menu.js"></script>
+<script type="text/javascript"src="js/global.js?ver=1689581032"></script>
+<script type="text/javascript"src="js/subformvar.js"></script>
+<script type="text/javascript">
+addCfg("uiLanguage", "327680000000", "fr");
+var rt_wan="XGS";
+addCfg("first_reset", "983153000000", "1");
+var g_ethWan=0;
+var menu_mode=0;
+var display_bridge_page_status="";
+function keep_alive()
+{
+$.get("cgi/cgi_init.js?_tn="+ArcBase._t(),function(data,status,jqXHR){
+if(data.indexOf("loginUserIp")>=0);
+else
+setTimeout(keep_alive,10000);});}
+function stop_diag()
+{
+var data={"httoken":ArcBase._t(),"cmd":"stop"};
+$.ajax({
+method:"POST",
+url:"networktools.cgi",
+data:data,
+dataType:"text",
+timeout:5000});}
+function iframeclick(){
+$("#frm_main2").contents().find("body").on('click',function(event){
+$(".select2-container-active").removeClass('select2-container-active');
+$(".select2-dropdown-open").removeClass('select2-dropdown-open select2-drop-above');
+$("div.select2-drop").hide();
+$("#tabMenu_ul ul.nav-tabs>li.open").not(this).removeClass('open');});}
+function doLogout()
+{
+stop_diag();
+ShowProgress(2);
+var f=document.tF_Logout;
+if(top.G_prog!=0){return false;}
+setTimeout(subForm({
+frm:f,
+genfrm:0,
+wait:2,
+noprogress:1}),1000);}
+var slide_max_li=[];
+var need_auto_sroll_right=[];
+function count_slide_max_li(total_menu,show_menu)
+{
+if(total_menu.length==0)
+return;
+if(total_menu.length==show_menu.length)
+slide_max_li.push({"start":show_menu[0],"max":count_tabMenu_maxli()});
+else{
+var idx=0;
+$.each(slide_max_li,function(i,obj){
+idx+=obj.max;})
+slide_max_li.push({"start":show_menu[0],"max":count_tabMenu_maxli(idx)});}}
+function menu_scroll_right($obj)
+{
+var obj_idx=$("#tabMenu_ul>ul>li").index($obj)+1,
+next_slide=0;
+now_idx=0;
+need_auto_sroll_right=[];
+if(arguments.length>1)
+now_idx=parseInt(arguments[1])||0;
+var countdown=now_idx;
+$.each(slide_max_li,function(i,obj){
+if((countdown-obj.max)>=0){
+countdown-=obj.max;
+return;}
+if(obj_idx>(obj.max+now_idx)){
+next_slide=1;
+now_idx+=obj.max;
+return false;}});
+if(!$obj.is(":visible")&&next_slide>0){
+setTimeout(function(){
+$("#tabMenu .menu_right").click();
+if(next_slide==1)
+need_auto_sroll_right.push($obj,now_idx);},700);}}
+function iframe_reload(location_str){
+var url=location_str.substring(location_str.lastIndexOf('/')+1,location_str.lastIndexOf('?'))
+var menuObj=search_menuList_byUrl(url);
+if(menuObj){
+var check_main=function(sel_id){
+if(!$("#"+sel_id).hasClass('menu_selected')){
+$("#"+sel_id).siblings(".menu_selected").removeClass('menu_selected').addClass('menu');
+$("#"+sel_id).removeClass('menu').addClass('menu_selected');
+var group=sel_id.substr("group_".length);
+var menu=search_menuList_byId(1,group);
+drawMenu(menu,"tabMenu_ul");
+check_tabMenu_overflow(search_menuList_byId(1,group),menu);
+draw_dropdown_menu(menu);
+if(menu.length<=0){
+DeleteCookie("sel_tabmenu");}
+SetCookie("sel_menu",sel_id);
+set_top_navStr();}},check_sub=function(sel_id){
+if(!$("#"+sel_id).hasClass('menu_selected')&&sel_id.indexOf("dropdown_")<0){
+var idx=parseInt(sel_id.substr("idx_".length),10);
+var $parent=$("#"+sel_id).parents("li[id^=dropdown_]");
+if($parent.length==1){
+$parent.siblings(".menu_selected").removeClass('menu_selected active').addClass('menu');
+$parent.removeClass('menu hover').addClass('menu_selected active');
+menu_scroll_right($parent);}
+$("#"+sel_id).siblings(".menu_selected").removeClass('menu_selected active').addClass('menu');
+$("#"+sel_id).removeClass('menu hover').addClass('menu_selected active');
+SetCookie("sel_tabmenu",sel_id);
+set_top_navStr(MenuList[idx][MENU_TITL]);}};
+if(parseInt(menuObj[MENU_LVL],10)==0)
+check_main("group_"+menuObj[MENU_GRP]);
+else{
+check_main("group_"+menuObj[MENU_GRP]);
+if(menuObj[MENU_ELM].firstChild)
+check_sub("dropdown_"+menuObj[MENU_ELM].idx);
+check_sub("idx_"+menuObj[MENU_ELM].idx);}}
+do_jload([["cgi/cgi_bridge_page_status.js"]],function(nErr){
+display_bridge_page_status=getCfg("display_bridge_page");
+var group=GetCookie("sel_menu").substr("group_".length);
+var menu=search_menuList_byId(1,group);
+drawMenu(menu,"tabMenu_ul");
+check_tabMenu_overflow(search_menuList_byId(1,group),menu);
+draw_dropdown_menu(menu);
+if($("#"+GetCookie("sel_tabmenu")).find("ul.dropdown-menu").length)
+return;
+var idx=parseInt(GetCookie("sel_tabmenu").substr("idx_".length),10);
+$("#tabMenu_ul ul.nav-tabs li.menu_selected").removeClass('menu_selected active').addClass('menu');
+var $parent=$("#"+GetCookie("sel_tabmenu")).parents("li[id^=dropdown_]");
+if($parent.length==1){
+$parent.removeClass('menu hover').addClass('menu_selected active');
+menu_scroll_right($parent);}
+else{
+menu_scroll_right($("#"+GetCookie("sel_tabmenu")));}
+$("#"+GetCookie("sel_tabmenu")).removeClass('menu hover').addClass('menu_selected active');
+$("#tabMenu_ul ul.nav-tabs>li.open").removeClass('open');
+url=MenuList[idx][MENU_URL];
+target=MenuList[idx][MENU_ELM].data.target;
+SetCookie("sel_tabmenu",GetCookie("sel_tabmenu"));
+if(MenuList[idx][MENU_NAME]=="ipv6")
+set_top_navStr(getLangM("170000"));
+else
+set_top_navStr(MenuList[idx][MENU_TITL]);});}
+function goto_page(url){
+var menuObj=search_menuList_byUrl(url);
+if(menuObj){
+if(menuObj[MENU_ON]>menu_mode){
+SetCookie("goto",url);
+$("div.access_mode [name=mode][value=7]").trigger('click');
+return;}
+if(parseInt(menuObj[MENU_LVL],10)==0)
+select_menu("group_"+menuObj[MENU_GRP]);
+else{
+select_menu("group_"+menuObj[MENU_GRP]);
+select_menu("idx_"+menuObj[MENU_ELM].idx);}}}
+function count_tabMenu_maxli(){
+var max_width=$("div.bottom_right").width(),li_width=130;
+var arrow_wd=$("div.menu_right").outerWidth();
+var count_w=0,li_num=0;
+var idx=0;
+if(arguments.length>0)
+idx=parseInt(arguments[0])||0;
+$("#tabMenu_ul ul.nav-tabs>li").each(function(i,elm){
+if(i<idx)
+return;
+count_w+=$(elm).width();
+if($(elm).prop("id").indexOf("dropdown")>=0)
+count_w+=10;
+if((count_w+arrow_wd*2)>max_width)
+return false;
+li_num++;});
+return li_num;}
+function set_top_navStr(submenu_str){
+var main=$("#main_menu").find("li.menu_selected a");
+var sub="";
+if(typeof submenu_str=='undefined'){
+if($("#tabMenu_ul").find("li.menu_selected a").length>0)
+sub=$("#tabMenu_ul").find("li.menu_selected a").html();}
+else
+sub=submenu_str;
+top.G_menu_nav=((main.length>0)?main.html():"")+((sub.length>0)?("&nbsp;&gt;&nbsp;"+sub):"");}
+function select_menu(sel_id,e){
+if(top.G_prog!=0||$("#"+sel_id).hasClass('running_slide'))
+return;
+var eth=$("#frm_main2")[0].contentWindow.rt_wan;
+if((typeof eth!='undefined'&&eth=="GBE")||rt_wan=="GBE")
+g_ethWan=1;
+else
+g_ethWan=0;
+var e=e||window.event;
+if(e){
+if(e.stopPropagation)
+e.stopPropagation();
+else
+e.cancelBubble=true;}
+stop_diag();
+var url="",target="";
+if(sel_id.indexOf("group")>=0){
+$("#"+sel_id).siblings(".menu_selected").removeClass('menu_selected').addClass('menu');
+$("#"+sel_id).removeClass('menu').addClass('menu_selected');
+var group=sel_id.substr("group_".length);
+var menu=search_menuList_byId(1,group);
+drawMenu(menu,"tabMenu_ul");
+slide_max_li=[];
+count_slide_max_li(search_menuList_byId(1,group),menu);
+check_tabMenu_overflow(search_menuList_byId(1,group),menu);
+draw_dropdown_menu(menu);
+if(menu.length>0){
+if(menu[0][MENU_ELM].firstChild)
+$("#dropdown_"+menu[0][MENU_ELM].idx).removeClass('menu').addClass('menu_selected active');
+else
+$("#idx_"+menu[0][MENU_ELM].idx).removeClass('menu').addClass('menu_selected active');
+url=menu[0][MENU_ELM].data.link;
+target=menu[0][MENU_ELM].data.target;
+SetCookie("sel_tabmenu","idx_"+menu[0][MENU_ELM].idx);}
+else{
+menu=search_menuList_byId("0");
+for(var i=0;i<menu.length;i++){
+if(menu[i][MENU_GRP]==parseInt(group,10)){
+url=menu[i][MENU_URL];
+target="main2";
+break;}}
+DeleteCookie("sel_tabmenu");}
+SetCookie("sel_menu",sel_id);
+set_top_navStr();}
+else{
+if($("#"+sel_id).find("ul.dropdown-menu").length)
+return;
+var idx=parseInt(sel_id.substr("idx_".length),10);
+$("#tabMenu_ul ul.nav-tabs li.menu_selected").removeClass('menu_selected active').addClass('menu');
+var $parent=$("#"+sel_id).parents("li[id^=dropdown_]");
+if($parent.length==1){
+$parent.removeClass('menu hover').addClass('menu_selected active');
+menu_scroll_right($parent);}
+else{
+menu_scroll_right($("#"+sel_id));}
+$("#"+sel_id).removeClass('menu hover').addClass('menu_selected active');
+$("#tabMenu_ul ul.nav-tabs>li.open").removeClass('open');
+url=MenuList[idx][MENU_URL];
+target=MenuList[idx][MENU_ELM].data.target;
+SetCookie("sel_tabmenu",sel_id);
+if(MenuList[idx][MENU_NAME]=="ipv6")
+set_top_navStr(getLangM("170000"));
+else
+set_top_navStr(MenuList[idx][MENU_TITL]);}
+window_location_replace(target,url);}
+function check_tabMenu_overflow(org_menu,show_menu){
+var max_li=0,
+menu_len=org_menu.length,
+show_len=show_menu.length,
+start=menu_len-show_len;
+$.each(slide_max_li,function(i,obj){
+if(show_menu[0][MENU_NAME]==obj.start[MENU_NAME]){
+max_li=obj.max;
+return false;}});
+$("#tabMenu .menu_left").hide();
+$("#tabMenu .menu_right").hide();
+if(org_menu.length>max_li){
+if(show_menu.length>max_li){
+$("#tabMenu .menu_right").show();}
+if(show_menu.length!=org_menu.length){
+$("#tabMenu_ul").css("left","28px");
+$("#tabMenu .menu_left").show();}
+$("#tabMenu_ul>ul>li").hide();
+$("#tabMenu_ul>ul>li").slice(start,start+max_li).show();}}
+function prepare_dropdown_menulist(arr_menu){
+var i=0,len=arr_menu.length;
+var html_code="<ul class='dropdown-menu'>";
+for(i=0;i<len;i++){
+if(arr_menu[i].data.name=="bridge"&&display_bridge_page_status!="1")
+continue;
+if(arr_menu[i].data.name=="ipv6")
+arr_menu[i].caption=getLangM("170000");
+if(arr_menu[i].data.name=="owl_status")
+arr_menu[i].caption=getLangM("owl-0002");
+id="idx_"+arr_menu[i].idx;
+if(i>0)
+html_code+="<li class='divider'></li>";
+html_code+="<li id='"+id+"' class='menu' onclick='select_menu(\""+id+"\", event);'><a href='#'>"+arr_menu[i].caption+"</a></li>";}
+html_code+="</ul>";
+return html_code;}
+function draw_dropdown_menu(tab_menu){
+var i=0,len=tab_menu.length;
+var drop_down=[],tab_elmObj,obj;
+for(i=0;i<len;i++){
+tab_elmObj=tab_menu[i][MENU_ELM];
+if(tab_elmObj.firstChild){
+drop_down.push(tab_elmObj);
+drop_down.push(tab_elmObj.firstChild);
+obj=tab_elmObj.firstChild;
+while(obj.next){
+drop_down.push(obj.next);
+obj=obj.next;}
+$("#dropdown_"+tab_elmObj.idx).find("a").append("<span class='caret'></span>");
+$("#dropdown_"+tab_elmObj.idx).append(prepare_dropdown_menulist(drop_down)).click(function(e){
+$("#tabMenu_ul ul.nav-tabs>li.open").not(this).removeClass('open');
+$(this).toggleClass('open');
+return false;});}
+drop_down=[];}}
+function drawMenu(menu,div_id){
+$("#"+div_id).attr("style","").html("");
+$("#tabMenu .menu_right, #tabMenu .menu_left").hide();
+var i=0,len=menu.length;
+var id="";
+var html_code="<ul>";
+for(i=0;i<len;i++){
+id=(div_id=="main_menu")?("group_"+menu[i][MENU_GRP]):("idx_"+menu[i][MENU_ELM].idx);
+if(div_id=="tabMenu_ul"&&menu[i][MENU_ELM].firstChild)
+id="dropdown_"+menu[i][MENU_ELM].idx;
+html_code+="<li id='"+id+"' class='menu' onclick='select_menu(\""+id+"\");'><a href='#'>"+menu[i][MENU_TITL]+"</a></li>";}
+html_code+="</ul>";
+$("#"+div_id).html(html_code);
+if(div_id!="main_menu"){
+$("#"+div_id).find("ul").addClass("nav");
+if(len>0)
+$("#"+div_id).find("ul").addClass("nav-tabs");}
+if(div_id=="tabMenu_ul"){
+$("#tabMenu_ul>ul>li").mouseover(function(){
+$(this).siblings(".hover").removeClass('hover');
+$(this).siblings().find("ul.hover").removeClass("hover");});}}
+var menu_root={};
+var search_menuList_byId;
+var search_menuList_byUrl=function(url){
+var obj=menu_root.firstChild;
+var findGroup=[];
+do{
+if(obj.data.link==url&&obj.firstChild==null)
+return MenuList[obj.idx];
+findGroup.push(obj.group);
+if(obj.firstChild)
+obj=obj.firstChild;
+else if(obj.next)
+obj=obj.next;
+else
+obj=obj.parent.next;}while(obj);
+var i=0,len=MenuList.length-1;
+for(i=0;i<len;i++){
+if(MenuList[i][MENU_URL]==url&&parseInt(MenuList[i][MENU_LVL],10)==0)
+return MenuList[i];}
+return null;};
+function init(){
+if(realm==MENU_SUPER){
+$("input[name=mode][value=7]").prop("checked",true).attr("checked","checked");
+menu_mode=realm;}
+else{
+$("input[name=mode][value=5]").prop("checked",true).attr("checked","checked");
+menu_mode=MENU_USER;}
+var build_menu=function(){
+(function(){
+var MenuItem=function(name,link,target){
+this.name=name;
+this.link=link;
+this.target=target;};
+var TreeItem_class=function(){
+this.group=0;
+this.parent=null;
+this.level=0;
+this.caption='';
+this.selected=false;
+this.expanded=false;
+this.firstChild=null;
+this.lastChild=null;
+this.next=null;
+this.data=null;
+this.idx=0;
+this.enable=function(){
+var idx=this.idx;
+var Menu_On=1;
+if(typeof(MenuList[idx][MENU_ON])!="undefined"){
+if(typeof(MenuList[idx][MENU_ON])=="function"){
+Menu_On=MenuList[idx][MENU_ON]();}
+else if(menu_mode<MenuList[idx][MENU_ON]){
+Menu_On=0;}
+else{
+Menu_On=MenuList[idx][MENU_ON];}}
+return Menu_On;}};
+var Tree_AddItem=function(parent,caption,data,group,idx){
+if(parent==null&&!show_alert){
+show_alert=true;
+alert(str_empty_item);
+return null;}
+var item=new TreeItem_class();
+item.group=group;
+item.parent=parent;
+item.caption=caption;
+item.data=data;
+if(item.parent!=null){
+item.level=item.parent.level+1;
+if(item.parent.firstChild==null)
+item.parent.firstChild=item;
+if(item.parent.lastChild!=null)
+item.parent.lastChild.next=item;
+item.parent.lastChild=item;}
+item.idx=idx;
+return item;};
+menu_root=new TreeItem_class();menu_root.caption='ROOT';
+var item1=null,
+item2=null;
+var Menu_group=-1;
+var Menu_lvl=1;
+var Menu_On=1;
+var Menu_expend=1;
+var Menu_title,Menu_target="";
+for(var x=0;x<MenuList.length;x++){
+if(!MenuList[x])continue;
+if(!MenuList[x][MENU_ON])continue;
+if(realm==7&&MenuList[x][MENU_URL]=="owl_mesh_status.htm")continue;
+Menu_lvl=parseInt(MenuList[x][MENU_LVL],10);
+if(Menu_lvl==0){
+Menu_group++;
+MenuList[x][MENU_GRP]=Menu_group;}
+Menu_expend=false;
+Menu_target="main2";
+if("undefined"!=typeof(MenuList[x][MENU_TARGET])){
+Menu_target=MenuList[x][MENU_TARGET];}
+Menu_title=MenuList[x][MENU_TITL];
+if(getLangM(Menu_title))Menu_title=getLangM(Menu_title);
+MenuList[x][MENU_TITL]=Menu_title;
+switch(Menu_lvl){
+default:
+case 0:
+MenuList[x][MENU_GRP]=Menu_group;
+break;
+case 1:
+item1=Tree_AddItem(menu_root,Menu_title,new MenuItem(MenuList[x][MENU_NAME],MenuList[x][MENU_URL],Menu_target),Menu_group,x);
+MenuList[x][MENU_ELM]=item1;
+MenuList[x][MENU_GRP]=Menu_group;
+break;
+case 2:
+item2=Tree_AddItem(item1,Menu_title,new MenuItem(MenuList[x][MENU_NAME],MenuList[x][MENU_URL],Menu_target),Menu_group,x);
+MenuList[x][MENU_ELM]=item2;
+MenuList[x][MENU_GRP]=Menu_group;
+break;}}})();
+function search_MenuList(level,group){
+var i=0,len=MenuList.length-1;
+var ret=[],en=0;
+level=level.toString();
+for(i=0;i<len;i++){
+en=0;
+if(MenuList[i][MENU_LVL]==level){
+if(parseInt(level,10)>0){
+if(typeof(MenuList[i][MENU_ELM])=='object')
+en=MenuList[i][MENU_ELM].enable();}
+else{
+if(menu_mode>=MenuList[i][MENU_ON])
+en=1;}
+if(g_ethWan==1&&MenuList[i][MENU_NAME]=="fiber")
+en=0;
+if(en>0){
+if(typeof group!='undefined'){
+if(MenuList[i][MENU_GRP]==parseInt(group,10))
+ret.push(MenuList[i]);}
+else
+ret.push(MenuList[i]);}}}
+return ret;}
+return{
+getMenu:search_MenuList};}();
+search_menuList_byId=build_menu.getMenu;
+$("select[name=sel_lang]").val(getCfg("uiLanguage"));
+var bot_ht=$(window).height()-150;
+bot_ht=((bot_ht<150)?150:bot_ht);
+$(".bottom_right").height(bot_ht);
+$(window).resize(function(){
+var bot_ht=$(window).height()-150;
+bot_ht=((bot_ht<150)?150:bot_ht);
+$(".bottom_right").height(bot_ht);});
+var menu=build_menu.getMenu("0");
+var findIn_mainMenu=function(menu,elmId){
+var i=0,len=menu.length;
+for(i=0;i<len;i++){
+if(("group_"+menu[i][MENU_GRP])==elmId)
+return true;}
+return false;};
+drawMenu(menu,"main_menu");
+if(GetCookie("sel_menu")&&findIn_mainMenu(menu,GetCookie("sel_menu"))){
+var main=GetCookie("sel_menu"),tab=GetCookie("sel_tabmenu");
+if(main)
+select_menu(main);
+var li_id=[];
+$("#tabMenu_ul>ul>li").each(function(){li_id.push(this.id)});
+if(tab){
+if($.inArray(tab,li_id)>=0)
+select_menu(tab);
+else{
+$.each(li_id,function(key,val){
+if(val.indexOf("dropdown_")>=0&&$("#"+val+">ul>li").filter("[id="+tab+"]").length>0){
+select_menu(val);
+select_menu(tab);}});}}}
+else
+select_menu("group_"+menu[0][MENU_GRP]);
+if($("#main_menu").height()>($(window).height()-$(".header").height()))
+$("#main_menu ul").width("250px");
+$("select[name=sel_lang]").val(getCfg("uiLanguage"));
+$("div.header").find("input,select").uniform();
+$("#pwr_saving").html(getLangM("pwr_saving"));
+doTrans("mod_std",getLangM("mod_std"));
+doTrans("mod_exp",getLangM("mod_exp"));
+$("div.access_mode [name=mode]").click(function(){
+if(top.G_prog!=0){
+$("input[name=mode][value="+menu_mode+"]").prop("checked",true).attr("checked","checked").update();
+return;}
+if(menu_mode!=this.value){
+menu_mode=this.value;
+if(realm==MENU_SUPER&&menu_mode==MENU_EXP)
+menu_mode=MENU_SUPER;
+var menu=build_menu.getMenu("0");
+drawMenu(menu,"main_menu");
+if(GetCookie("goto")){
+goto_page(GetCookie("goto"));
+DeleteCookie("goto");}
+else
+select_menu("group_0");}})
+$("#tabMenu .menu_left, #tabMenu .menu_right").click(function(event){
+if($(this).hasClass("running_slide"))
+return;
+var group=$("#main_menu li.menu_selected").attr("id").substr("group_".length);
+var menu=search_menuList_byId(1,group);
+var $this=$(this),
+enable_click_handler=function(en){
+if(en){
+$this.removeClass("running_slide");
+$("[id^=group_]").removeClass("running_slide");}
+else{
+$this.addClass("running_slide");
+$("[id^=group_]").addClass("running_slide");}};
+if(this.className=="menu_right"){
+enable_click_handler(0);
+$("#tabMenu").css("overflow","hidden");
+$("#tabMenu .menu_left").hide();
+$("#tabMenu_ul").animate({"left":"-700px"},"slow",function(){
+var $first=$("#tabMenu_ul>ul>li:visible").eq(0);
+$.each(slide_max_li,function(i,obj){
+menu.splice(0,obj.max);
+if("idx_"+obj.start[MENU_ELM].idx==$first.prop("id")||"dropdown_"+obj.start[MENU_ELM].idx==$first.prop("id"))
+return false;});
+count_slide_max_li(search_menuList_byId(1,group),menu);
+check_tabMenu_overflow(search_menuList_byId(1,group),menu);
+$("#tabMenu").css("overflow","");
+if(need_auto_sroll_right.length>0)
+menu_scroll_right.apply(null,Array.prototype.slice.call(need_auto_sroll_right));
+enable_click_handler(1);});}
+else{
+enable_click_handler(0);
+$("#tabMenu .menu_right").hide();
+$("#tabMenu_ul").animate({"left":"944px"},"slow",function(){
+$(this).css('left','0');
+var $first=$("#tabMenu_ul>ul>li:visible").eq(0),
+prev_menu=0,
+rm_menu=menu.length-($first.nextAll().length+1);
+$.each(slide_max_li,function(i,obj){
+if("idx_"+obj.start[MENU_ELM].idx==$first.prop("id")||"dropdown_"+obj.start[MENU_ELM].idx==$first.prop("id"))
+return false;
+prev_menu=obj.max;});
+menu=menu.slice(rm_menu-prev_menu);
+check_tabMenu_overflow(search_menuList_byId(1,group),menu);
+enable_click_handler(1);});}});
+$("body").click(function(){
+var $parent=$("#tabMenu_ul");
+$parent.find("ul.drop_down").removeClass("hover");
+$parent.find("li.hover").removeClass('hover');
+$("#tabMenu_ul ul.nav-tabs>li.open").removeClass('open');});
+if(GetCookie("goto")){
+goto_page(GetCookie("goto"));
+DeleteCookie("goto");}
+if(getCfg("first_reset")=="0"){
+setCfg("first_reset","0");
+var data={"httoken":ArcBase._t()};
+data[getCfgID("first_reset")]="1";
+$.ajax({
+method:"POST",
+url:"apply_abstract.cgi",
+data:data,
+dataType:"text",
+timeout:2000});
+SetCookie("popup_fLogin",1);}
+keep_alive();}
+function change_language(val){
+if(top.G_prog!=0){
+$("select[name=sel_lang]").val(getCfg("uiLanguage")).update();
+return;}
+SetLang(val.toUpperCase());
+setCfg("uiLanguage",val);
+subForm({
+done:function(){top.location.href="index.htm";},
+wait:2});}
+function popup_login(){
+$(".overlay_all").show();
+$("[name=usr_name],[name=usr_pwd]").removeClass("error");
+$("#popup_login").fadeIn("slow").find("table [id]").each(function(){
+if(this.id!="err_msg")
+doTrans(this,getLangM(this.id));});
+$("#err_msg").hide();
+$("[name=login]").val(getLangM("960004"));
+$("[name=close]").val(getLangM("100002"));
+doTrans($("#exp_login")[0],getLangM("exp_login"));
+$("#popup_login input").uniform();
+$("#popup_login table input").val("");
+$("#popup_login [name=usr_name]").focus();
+$("#popup_login").keypress(function(e){
+if(e.keyCode==13){
+e.preventDefault();
+e.stopImmediatePropagation();
+return do_login();}});}
+function do_login(){
+var enter_exp=function(){
+DeleteCookie("sel_tabmenu");
+DeleteCookie("sel_menu");
+top.location.href="index.htm";};
+var login_fail=function(err){
+if(err==1){
+$("#err_msg").show().html("<b>"+getLangM("960203")+"</b>");
+$("[name=usr_name],[name=usr_pwd]").addClass("error");}
+else if(err==2){
+top.location.href="login.htm?err=2";}
+else if(err==3){
+$("#err_msg").show().html("<b>"+getLangM("960208")+"</b>");}
+else
+$("#err_msg").hide();};
+var login_ok=function(){
+enter_exp();};
+var en_loading=function(en){
+if(en){
+$("[name=loading]").show();
+$("#popup_login input").prop("disabled",true);
+$("#login, #close").css("pointer-events","none");}
+else{
+$("[name=loading]").hide();
+$("#popup_login input").prop("disabled",false);
+$("#login, #close").css("pointer-events","");}};
+$("[name=usr_name],[name=usr_pwd]").removeClass("error");
+var data={"ajax":1};
+var pwd=do_encode($("[name=usr_pwd]").val(),true);
+data["pws"]=pwd;
+var user=do_encode("admin",true);
+data["usr"]=user;
+data["httoken"]=ArcBase._t();
+en_loading(1);
+$.ajax({
+method:"POST",
+url:"relogin.cgi",
+data:data,
+dataType:"text",
+success:function(res,status,xhr){
+var err=Number(res.substr(4,1));
+if(err>0){
+refreshToken(res);
+login_fail(err);}else{
+login_ok();}
+en_loading(0);},
+error:function(xhr,textStatus){
+if(typeof xhr.responseText!='undefined'){
+var err=Number(xhr.responseText.substr(4))||0;
+if(err>0)
+login_fail(err);
+else
+login_ok();
+en_loading(0);}},
+timeout:5000});
+return false;}
+function close_login(cancel){
+$("#popup_login").fadeOut("slow",function(){
+$(".overlay_all").hide();
+if(cancel){
+$("[name=mode][value=5]").prop("checked",true).update();}});}
+</script>
+</head>
+<body onload="pre_init()">
+<div class="wrapper">
+<div class="header">
+<div class="logo">
+<img src="images/logo_salt_black_rgb.png"width="166"height="66">
+</div>
+<div class="align_right">
+<div class="green_logo"onclick="goto_page('power_saving.htm');">
+<img src="images/saving_engergy.png"width="70"height="96">
+<button type="button"class="btn btn-link"id="pwr_saving"style="margin-left:-5px;"></button>
+</div>
+<div style="float:left;">
+<select style="width:100px;"name="sel_lang"onchange="change_language(this.value);">
+<option value="fr">Français</option><option value="en">English</option><option value="it">Italiano</option><option value="de">Deutsch</option>
+</select>
+</div>
+</div>
+<div class="access_mode">
+<div class="but_logout"onclick="return doLogout();">
+<span class="icon icon-logout icon-2x"></span>
+</div>
+<div style="float:left; display:inline-block; margin-left:20px;">
+<div class="radio"><label class="radio-inline">
+<input type="radio"name="mode"value="5"><span id="mod_std">
+</span>
+</label><label class="radio-inline">
+<input type="radio"name="mode"value="7"><span id="mod_exp">
+</span>
+</label></div>
+</div>
+</div>
+<div id="tabMenu">
+<div class="menu_left"><span class="icon icon-lg icon-fw icon-arrow-left"></span></div>
+<div id="tabMenu_ul"style="float:left;"></div>
+<div class="menu_right"><span class="icon icon-lg icon-fw icon-arrow-right"></span></div>
+</div>
+</div>
+<div class="bottom_left">
+<div id="main_menu">
+</div>
+</div>
+<div class="bottom_right">
+<div style="margin:0;padding:0;width:100%;height:100%;">
+<iframe name="main2"id="frm_main2"src="about:blank"scrolling="auto"frameborder="0"border="1"marginwidth="0"marginheigh="0"hspace="0"vspace="0"height="100%"width="100%"onload="iframeclick();"></iframe>
+</div>
+</div>
+<div class="clear"></div>
+<form method="post"name="tF_Logout"action="logout.cgi"target="OUTfrm"></form>
+<div class="overlay_all"></div>
+<div id="popup_login"class="modal-content">
+<div class="modal-header">
+<h4 id="exp_login"class="modal-title"></h4>
+</div>
+<table width="100%"border="0">
+<tr><td><label id="960002"></label></td>
+<td><input type="text"name="usr_name"maxLength="16"value=""autocomplete="off"size="13"></td></tr>
+<tr><td><label id="960003"></label></td>
+<td><input type="password"name='usr_pwd'maxLength="16"value=""autocomplete="off"size="13"></td></tr>
+</table>
+<div class="modal-footer">
+<div id="err_msg"class="text-danger"style="text-align:left;margin-bottom:15px;display:none"></div>
+<div name="loading"class="loader"style="display:none;"><div class="b1"></div><div class="b2"></div><div class="b3"></div></div>
+<input type='button'onClick='close_login(1);'name='close'id="100002">
+<input type='button'onClick='do_login();'name='login'id="960004"class="primary">
+</div>
+</div>
+<div id="progress"class="progress_panel"style="display:none">
+<span id="MSG"style="display:none">Please wait.....</span><br><br>
+<span>
+<div class="progress progress-striped active"id="progresspanel">
+<div class="progress-bar"id="progressbar"style="width:40%">
+</div>
+</div>
+<div id="timeRemain">40%</div>
+</span><br>
+<form>
+<span id="Error_btn"style="display:none">
+<input type="button"class="primary"name="err_btn"value="Back"onClick="do_goNext()">
+</span>
+</form>
+</div>
+<div id="nullprogress"class="progress_panel"style="display:none"></div>
+<div id="popup_warning"class="modal-content"style="display:none">
+<div class="modal-body">
+<span id="popup_MSG">
+</span>
+</div>
+<div class="modal-footer">
+<button type="button"class="btn btn-primary"onClick="top.main2.btnPopupWarning(1);"id="100008">Yes</button>
+<button type="button"class="btn btn-default"data-dismiss="modal"onClick="top.main2.btnPopupWarning(0);"id="100009">No</button>
+</div>
+</div>
+<img title=spacer src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7c1dOTVlDK2k2SkVOc1lVd0lrMzBrOHBnWlRzWnp3QThpa1NPaWdCRlB3MzhMaFJ5MTQ3NzU4NTg3MQ==" border=0>
+</div>
+</body>
+</html>
